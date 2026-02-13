@@ -17,7 +17,17 @@ SQL> create pfile='/home/prod/initprod.ora' from spfile;
 
 2. Create password file with sys password as oracle1
 
-* Create parameterfile in different location /u01 & start the DB to up and running condition.
+3. Create parameterfile in different location /u01 & start the DB to up and running condition.
+
+Step - 1
+```
+CREATE PFILE='/u01/initprod.ora' FROM SPFILE;
+```
+<img width="461" height="76" alt="image" src="https://github.com/user-attachments/assets/adeeeaa9-9f4a-4f93-b6a1-16997c479474" />
+
+step - 2
+
+
 * How to check all parameters associated with database?
 * How to change specific parameters with Scope=both/spfile/memory?
 * How to check which parameter files required DB bounce for the changes to get reflected?
