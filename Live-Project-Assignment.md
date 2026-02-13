@@ -11,7 +11,7 @@ SQL> show parameter spfile;
 SQL> create pfile='/home/prod/initprod.ora' from spfile;
 
 ```
-
+<img width="743" height="214" alt="image" src="https://github.com/user-attachments/assets/0b02d062-d8d8-483c-a23d-9ec51be77beb" />
 
 ---
 
