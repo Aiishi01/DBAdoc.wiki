@@ -21,229 +21,185 @@ Oracle ASM (Automatic Storage Management) is a storage management system used by
 * Automatic rebalancing
 * Simple and efficient disk management
 
-Why ASM Is Required
-Before ASM
+### Why ASM Is Required
 
-DBA managed disks manually
+`Before ASM`
 
-Operating System file system was used
+* DBA managed disks manually
+* Operating System file system was used
+* No automatic load balancing
+* RAID setup was complex
+* High risk of errors
 
-No automatic load balancing
+`With ASM`
 
-RAID setup was complex
+* Automatic striping for performance
+* Automatic mirroring for safety
+* Easy disk add and remove
+* Better performance
+* Less DBA effort
 
-High risk of errors
+## ASM Architecture
 
-With ASM
+`Main Components`
 
-Automatic striping for performance
+* ASM Instance
+* Disk Groups
+* Database Instance
 
-Automatic mirroring for safety
+### ASM Instance
 
-Easy disk add and remove
+* A separate instance (not a database)
+* Manages storage only
+* Does NOT store user data
 
-Better performance
+`Contains`
 
-Less DBA effort
+* Small SGA
+* Background processes:
+   * RBAL
+   * ARBn
+   * GMON
+   * MARK
+   * ASMB
 
-ASM Architecture
-Main Components
+`Disk Groups`
 
-ASM Instance
+* Logical group of physical disks
+* Database files are stored inside disk groups
 
-Disk Groups
+> Examples
 
-Database Instance
+* DATA → Datafiles
+* FRA → Flash Recovery Area
+* OCR/VOTE → Cluster files (RAC)
 
-ASM Instance
+## Main Functions of ASM
 
-A separate instance (not a database)
+**1. Disk Group Management**
 
-Manages storage only
+* Creates and manages disk groups
+* Groups multiple disks logically
 
-Does NOT store user data
-
-Contains
-
-Small SGA
-
-Background processes:
-
-RBAL
-
-ARBn
-
-GMON
-
-MARK
-
-ASMB
-
-Disk Groups
-
-Logical group of physical disks
-
-Database files are stored inside disk groups
-
-Examples
-
-DATA → Datafiles
-
-FRA → Flash Recovery Area
-
-OCR/VOTE → Cluster files (RAC)
-
-Main Functions of ASM
-1. Disk Group Management
-
-Creates and manages disk groups
-
-Groups multiple disks logically
-
-Example:
-
+> Example:
+```
 CREATE DISKGROUP DATA NORMAL REDUNDANCY;
+```
 
-2. Automatic Striping
+**2. Automatic Striping**
 
-Data is spread across multiple disks
+* Data is spread across multiple disks
+* Improves performance
+* Reduces I/O bottlenecks
 
-Improves performance
+**3. Automatic Mirroring**
 
-Reduces I/O bottlenecks
+* Keeps extra copies of data
+* Protects against disk failure
 
-3. Automatic Mirroring
+`Redundancy Types`
 
-Keeps extra copies of data
+* External → No mirroring
+* Normal → 2 copies
+* High → 3 copies
 
-Protects against disk failure
+**4. Automatic Rebalancing**
 
-Redundancy Types
+* ASM redistributes data automatically when:
+   * Disk is added
+   * Disk is dropped
+   * Disk fails
 
-External → No mirroring
+>  Happens online, no downtime
 
-Normal → 2 copies
+## How ASM Makes DBA Work Easier
 
-High → 3 copies
+**No Manual File System Work**
 
-4. Automatic Rebalancing
-
-ASM redistributes data automatically when:
-
-Disk is added
-
-Disk is dropped
-
-Disk fails
-
-✔ Happens online, no downtime
-
-How ASM Makes DBA Work Easier
-No Manual File System Work
-
-DBA does NOT need to:
+`DBA does NOT need to:`
 
 Create mount points
-
 Manage file paths
-
 Configure RAID manually
 
-No Need to Know File Location
+**No Need to Know File Location**
 
-Without ASM:
-
+`Without ASM:`
+```
 /u01/oradata/prod/system01.dbf
+```
 
-
-With ASM:
-
+`With ASM:`
+```
 +DATA/PROD/DATAFILE/system.256.xxxxxx
+```
 
+>  ASM manages location automatically
 
-✔ ASM manages location automatically
-
-Easy Disk Add / Remove
+`Easy Disk Add / Remove`
+```
 ALTER DISKGROUP DATA ADD DISK;
+```
+* Online
+* Automatic rebalance
+* No downtime
 
+`Reduced Human Errors`
 
-Online
+* No manual striping
+* No manual mirroring
+* No wrong disk usage
 
-Automatic rebalance
+`Perfect for RAC`
 
-No downtime
+* Shared storage is mandatory
+* ASM provides centralized storage
+* Multiple instances access data safely
 
-Reduced Human Errors
+### Core ASM Background Processes
 
-No manual striping
+`RBAL (Rebalance Master)`
 
-No manual mirroring
+* Controls rebalance operations
+* Starts ARBn processes
+* Manages disk add/drop
 
-No wrong disk usage
+`ARBn (Rebalance Workers)`
 
-Perfect for RAC
+* Moves data between disks
+* Runs during rebalance
+   * Examples: ARB0, ARB1, ARB2
 
-Shared storage is mandatory
+`GMON (Group Monitor)`
 
-ASM provides centralized storage
+* Monitors disk groups
+* Detects disk failures
+* Triggers rebalance
+* Maintains disk group health
 
-Multiple instances access data safely
+`MARK`
 
-Core ASM Background Processes
-RBAL (Rebalance Master)
+* Marks allocation units as stale
+* Used during disk failure recovery
 
-Controls rebalance operations
+`ASMB`
 
-Starts ARBn processes
+* Connects Database instance with ASM instance
+* Handles communication
 
-Manages disk add/drop
-
-ARBn (Rebalance Workers)
-
-Moves data between disks
-
-Runs during rebalance
-
-Examples: ARB0, ARB1, ARB2
-
-GMON (Group Monitor)
-
-Monitors disk groups
-
-Detects disk failures
-
-Triggers rebalance
-
-Maintains disk group health
-
-MARK
-
-Marks allocation units as stale
-
-Used during disk failure recovery
-
-ASMB
-
-Connects Database instance with ASM instance
-
-Handles communication
-
-ASM Striping
+## ASM Striping
 
 Striping means spreading data across disks.
 
-ASM uses:
+`ASM uses:`
 
-Coarse striping (1 MB) → Datafiles
+* Coarse striping (1 MB) → Datafiles
+* Fine striping (128 KB) → Redo logs
 
-Fine striping (128 KB) → Redo logs
+> Better performance and balanced I/O
 
-✔ Better performance and balanced I/O
+## ASM Allocation Units (AU)
 
-ASM Allocation Units (AU)
-
-Smallest storage unit in ASM
-
-Default size = 1 MB
-
-All files are divided into AUs
+* Smallest storage unit in ASM
+* Default size = 1 MB
+* All files are divided into AUs
