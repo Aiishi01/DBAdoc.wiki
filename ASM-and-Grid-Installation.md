@@ -289,9 +289,9 @@ ls -lrt gridSetup.sh
 <img width="1121" height="642" alt="image" src="https://github.com/user-attachments/assets/7e7f2097-925e-405a-aa19-30dc691998d0" />
 <img width="822" height="632" alt="image" src="https://github.com/user-attachments/assets/5190340c-0f0f-4ef1-9ca3-52ecfaed9d7e" />
 
-### Verify ASM
+`Verify ASM`
 
-Login as grid:
+Login as `grid`:
 ```
 asmcmd lsdg
 ```
