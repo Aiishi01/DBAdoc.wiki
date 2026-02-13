@@ -389,7 +389,7 @@ unzip unzip LINUX.X64_193000_database.zip -d /u01/app/oracle/product/19.0.0/dbho
 chown -R oracle:oinstall /u01/app/oracle
 ```
 
-### 5.3 Run Oracle Installer
+**5.3 Run Oracle Installer**
 
 `Login as oracle user` and start the Oracle installer
 
