@@ -1,93 +1,168 @@
-## Disk Redundancy 
+## What Is Rebalancing?
 
-`Disk redundancy means:`
+**Rebalancing is the way ASM automatically spreads data evenly across all available disks.**
 
->  How many copies of data ASM keeps so your database doesn’t stop if a disk fails.
+> Think of it as ASM keeping storage “fair and balanced” without manual effort.
+
+`Example`
+
+**Assume we have:**
+
+* Disk1 with 15 GB capacity
+* Disk1 is almost full (around 90%)
+
+**Now we add:**
+
+* Disk2 with 15 GB capacity
+
+**ASM immediately starts redistributing data:**
+
+* Disk1 drops to about 45% usage
+* Disk2 also reaches about 45% usage
+
+> This automatic redistribution process is known as rebalancing.
 
 
-### Why Disk Redundancy Is Needed
+**Important difference:**
 
-* Hard disks can fail anytime
-* If data exists on only one disk:
-   * Data loss
-   * Database goes down
+* In traditional tablespaces, adding a new datafile does not move existing data.
+* ASM, however, redistributes old and new data automatically.
 
-ASM avoids this problem by:
+***
 
-* Keeping extra copies of data (mirroring)
-* Automatically using the healthy disk
+### Best Practice for Removing Disks
 
+Never remove a heavily used disk directly.
 
-## Types of ASM Disk Redundancy
+`Recommended steps:`
 
-`1. External Redundancy`
+* Add a new disk to the disk group
+* Allow ASM to complete rebalancing
+* Remove the old disk
 
-* ASM does not create any mirror copies
-* Data is stored as single copy only
-* Protection is handled by storage layer like:
-   * SAN
-   * RAID
-* ASM trusts the hardware for safety
+> Following this order ensures data remains safe and available.
 
-Command:
+***
+
+### ASM Redundancy Levels
+
+ASM protects data using different redundancy options.
+
+`External Redundancy`
+
+* No mirroring done by ASM
+* Only one copy of data exists
+* Depends on storage hardware for protection
+* Least safe option
+
+`Normal Redundancy`
+
+* Two copies of data are maintained
+* One primary and one mirror
+* Commonly used and reliable
+
+`High Redundancy`
+
+* Three copies of data
+* Maximum protection
+* Requires more storage space
+
+`Flex Redundancy`
+
+* Available in newer ASM versions
+* ASM decides mirroring based on file importance
+* Critical files get higher protection
+
+### How ASM Distributes Data
+
+**Suppose we have:**
+
+* Disk1 → 15 GB
+* Disk2 → 15 GB
+* Disk3 → 15 GB
+
+> ASM spreads data evenly across all disks using striping.
+
+`If Disk1 fails:`
+
+* With Normal redundancy, data is still available from Disk2
+* With High redundancy, two additional copies remain available
+
+> The database continues running without interruption.
+
+***
+
+### Adding a Disk to ASM
+
+`Step 1:` Verify Disk Availability
 ```
-CREATE DISKGROUP DATA EXTERNAL REDUNDANCY;
+lsblk
 ```
 
-`2. Normal Redundancy (Most Commonly Used)`
-
-**ASM keeps two copies of data:**
-* One original
-* One mirror
-
-**Data and mirror are stored on different disks**
-
-Command:
+`Step 2:` Create ASM Disk
 ```
-CREATE DISKGROUP DATA NORMAL REDUNDANCY;
+oracleasm createdisk DATA2 /dev/vdb1
 ```
 
-`What happens if a disk fails:`
-
-* Database continues running
-* ASM reads data from mirror copy
-* No manual intervention required
-
-`Storage usage:`
-
-* Only 50% of total disk space is usable
-* Example:
-   * 10 TB raw disk → 5 TB usable
-
-`Why DBAs prefer it:`
-
-* Good balance of safety and storage
-* Works well for most production databases
-* Reliable and simple
-
-`3. High Redundancy`
-
-* ASM keeps three copies of data
-* Maximum protection provided by ASM
-
-Command:
+`Step 3:` Add Disk to Disk Group
 ```
-CREATE DISKGROUP DATA HIGH REDUNDANCY;
+ALTER DISKGROUP DATA ADD DISK 'ORCL:DATA2';
 ```
 
-`Fault tolerance:`
+> ASM automatically begins rebalancing in the background.
 
-* Database can survive two disk failures
+***
 
-`Storage usage:`
+### Dropping a Disk
 
-* Only 33% of disk space is usable
-* Example:
-   * 9 TB raw disk → 3 TB usable
+`Normal disk removal:`
+```
+ALTER DISKGROUP DATA DROP DISK DATA1;
+```
 
-`Where it is used:`
+Force disk removal (used only when disk is unavailable):
+```
+ALTER DISKGROUP DATA DROP DISK DATA1 FORCE;
+```
 
-* Banking systems
-* Critical production databases
-* 24×7 applications
+***
 
+### Mounting and Dismounting Disk Groups
+
+`Mount a disk group:`
+```
+ALTER DISKGROUP DATA MOUNT;
+```
+
+`Dismount a disk group:`
+```
+ALTER DISKGROUP DATA DISMOUNT;
+```
+
+Mount all disk groups:
+```
+ALTER DISKGROUP ALL MOUNT;
+```
+
+***
+
+### Shutdown Best Practices
+
+**For Standalone Servers (Oracle Restart)**
+
+`Stop the ASM instance:`
+```
+shutdown immediate;
+```
+
+`Stop Oracle High Availability Services:`
+```
+crsctl stop has
+```
+
+`Disable automatic startup if required:`
+```
+crsctl disable has
+```
+
+***
