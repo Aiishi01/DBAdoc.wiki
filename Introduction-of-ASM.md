@@ -1,205 +1,243 @@
-## Introduction to ASM
+# ASM Basics
 
-### Definition
+## Understanding Oracle ASM
 
-Oracle ASM (Automatic Storage Management) is a storage management system used by Oracle databases.
+**Oracle ASM (Automatic Storage Management) is Oracle’s recommended method for handling database storage.**
 
-`It works as both:`
+`Earlier,` Oracle database files were placed on `regular operating system file systems`'
 
-* A volume manager
-* A file system
-
-`ASM supports:`
-
-* Single-instance Oracle databases
-* Oracle RAC (clustered databases)
-
-### What ASM Provides
-
-* Automatic striping
-* Automatic mirroring
-* Automatic rebalancing
-* Simple and efficient disk management
-
-### Why ASM Is Required
-
-`Before ASM`
-
-* DBA managed disks manually
-* Operating System file system was used
-* No automatic load balancing
-* RAID setup was complex
-* High risk of errors
-
-`With ASM`
-
-* Automatic striping for performance
-* Automatic mirroring for safety
-* Easy disk add and remove
-* Better performance
-* Less DBA effort
-
-## ASM Architecture
-
-`Main Components`
-
-* ASM Instance
-* Disk Groups
-* Database Instance
-
-### ASM Instance
-
-* A separate instance (not a database)
-* Manages storage only
-* Does NOT store user data
-
-`Contains`
-
-* Small SGA
-* Background processes:
-   * RBAL
-   * ARBn
-   * GMON
-   * MARK
-   * ASMB
-
-`Disk Groups`
-
-* Logical group of physical disks
-* Database files are stored inside disk groups
-
-> Examples
-
-* DATA → Datafiles
-* FRA → Flash Recovery Area
-* OCR/VOTE → Cluster files (RAC)
-
-## Main Functions of ASM
-
-**1. Disk Group Management**
-
-* Creates and manages disk groups
-* Groups multiple disks logically
-
-> Example:
+**for example:**
 ```
-CREATE DISKGROUP DATA NORMAL REDUNDANCY;
+/u01/app/oracle/oradata/PROD
 ```
 
-**2. Automatic Striping**
+Storage usage was usually checked with commands such as `df -h`.
 
-* Data is spread across multiple disks
-* Improves performance
-* Reduces I/O bottlenecks
+When the `/u01` file system ran out of space, several problems occurred:
 
-**3. Automatic Mirroring**
+* Database activity could stop
+* Archive logs could no longer be written
+* Backup jobs failed
+* In some cases, the database became unresponsive
 
-* Keeps extra copies of data
-* Protects against disk failure
+To resolve these issues, DBAs had to either:
 
-`Redundancy Types`
+* Increase the size of the filesystem
+* Or manually remove outdated or unnecessary files
 
-* External → No mirroring
-* Normal → 2 copies
-* High → 3 copies
+This method depended heavily on manual monitoring and intervention and is referred to as **traditional storage management**.
 
-**4. Automatic Rebalancing**
 
-* ASM redistributes data automatically when:
-   * Disk is added
-   * Disk is dropped
-   * Disk fails
+***
 
->  Happens online, no downtime
 
-## How ASM Makes DBA Work Easier
+## Purpose of ASM
 
-**No Manual File System Work**
+ASM eliminates the need to store Oracle database files on operating system file systems.
 
-`DBA does NOT need to:`
-
-Create mount points
-Manage file paths
-Configure RAID manually
-
-**No Need to Know File Location**
-
-`Without ASM:`
+Instead of directory paths like:
 ```
-/u01/oradata/prod/system01.dbf
+/u01/app/oracle/oradata
 ```
 
-`With ASM:`
+ASM stores database files inside Disk Groups, such as:
 ```
-+DATA/PROD/DATAFILE/system.256.xxxxxx
++DATA
++FRA
 ```
 
->  ASM manages location automatically
+`Key characteristics of ASM:`
 
-`Easy Disk Add / Remove`
+* Storage is fully controlled by Oracle
+* Officially supported and recommended
+* Designed for high performance
+* Ideal for shared storage setups such as RAC
+
+`ASM automatically handles:`
+
+* Even distribution of data across disks
+* I/O load balancing
+* Data mirroring when configured
+* Online data redistribution when disks are added or removed
+
+***
+
+## What Is an Instance?
+
+An Oracle instance is made up of:
+
+* System Global Area (SGA)
+* Oracle background processes
+
+**Single-Instance Database**
+
+* One instance
+* One database
+* One set of control files
+* One set of redo logs
+
+**RAC Setup**
+
+* Multiple instances
+* A single shared database
+* Common storage
+* Shared datafiles
+* Separate redo threads per instance
+
+**Typical RAC instance names:**
+
+* SID1
+* SID2
+* SID3
+
+All instances access the same ASM-managed storage.
+
+***
+
+### ASM Instance Explained
+
+ASM itself runs **as a standalone instance**, separate from the database instance.
+
+`The ASM instance has:`
+
+* A unique SID: `+ASM`
+* Its own SGA
+* ASM-specific background processes
+* A separate SPFILE
+* An independent alert log
+
+**To confirm ASM is running:**
 ```
-ALTER DISKGROUP DATA ADD DISK;
+ps -ef | grep pmon
 ```
-* Online
-* Automatic rebalance
-* No downtime
 
-`Reduced Human Errors`
+`Expected output includes:`
+```
+asm_pmon_+ASM
+```
 
-* No manual striping
-* No manual mirroring
-* No wrong disk usage
+`To log in to ASM:`
+```
+su - grid
+. oraenv
++ASM
+sqlplus / as sysasm
+```
 
-`Perfect for RAC`
+`Check ASM configuration:`
+```
+show parameter spfile;
+```
 
-* Shared storage is mandatory
-* ASM provides centralized storage
-* Multiple instances access data safely
+`Example ASM alert log location:`
+```
+/u01/app/grid/diag/asm/+asm/+ASM/trace/alert_+ASM.log
+```
 
-### Core ASM Background Processes
+The ASM instance and database instance operate independently of each other.
 
-`RBAL (Rebalance Master)`
+***
 
-* Controls rebalance operations
-* Starts ARBn processes
-* Manages disk add/drop
+## What Is a Disk in ASM?
 
-`ARBn (Rebalance Workers)`
+A disk refers to any physical or logical storage device presented to ASM.
 
-* Moves data between disks
-* Runs during rebalance
-   * Examples: ARB0, ARB1, ARB2
+On Oracle Linux systems, disks are commonly named:
 
-`GMON (Group Monitor)`
+* vda
+* vdb
+* vdc
 
-* Monitors disk groups
-* Detects disk failures
-* Triggers rebalance
-* Maintains disk group health
+`To view disks:`
+```
+lsblk
+```
 
-`MARK`
+`To partition a disk:`
+```
+fdisk /dev/vdb
+```
 
-* Marks allocation units as stale
-* Used during disk failure recovery
+***
 
-`ASMB`
+## Disk Groups in ASM
 
-* Connects Database instance with ASM instance
-* Handles communication
+**A Disk Group is a logical container made up of one or more disks.**
 
-## ASM Striping
+`Common examples include:`
+```
+ +DATA
+ +FRA
+```
 
-Striping means spreading data across disks.
+`Simple comparison:`
 
-`ASM uses:`
+* Disk Group → Tablespace
+* Disk → Datafile
 
-* Coarse striping (1 MB) → Datafiles
-* Fine striping (128 KB) → Redo logs
+`Disk Groups may contain:`
 
-> Better performance and balanced I/O
+* Datafiles
+* Control files
+* Redo logs
+* Temporary files
+* SPFILE
+* Backup data
 
-## ASM Allocation Units (AU)
+***
 
-* Smallest storage unit in ASM
-* Default size = 1 MB
-* All files are divided into AUs
+### Monitoring Disk Group Usage
+
+Run the following query `as the grid user`:
+```
+SELECT name, state, type,
+       ROUND(total_mb/1024,2) AS size_gb,
+       ROUND(free_mb/1024,2) AS free_gb,
+       ROUND((total_mb-free_mb)/total_mb*100,2) AS used_percent
+FROM v$asm_diskgroup;
+```
+
+`This provides information about:`
+
+* Total disk group capacity
+* Free space
+* Percentage of space used
+
+### Monitoring the Fast Recovery Area (FRA)
+
+`To check FRA utilization:`
+```
+SELECT name,
+       space_limit/1024/1024/1024 AS total_gb,
+       space_used/1024/1024/1024 AS used_gb,
+       space_reclaimable/1024/1024/1024 AS reclaimable_gb
+FROM v$recovery_file_dest;
+```
+
+`If the FRA becomes full:`
+
+* Archive log generation stops
+* The database may stall
+* Backup operations fail
+
+Old archive logs can be removed using RMAN:
+```
+rman target /
+DELETE ARCHIVELOG UNTIL TIME 'SYSDATE-1';
+```
+
+***
+
+### ASM Power Limit
+
+The ASM power limit defines how aggressively ASM rebalances data during disk changes.
+
+* Higher values result in faster rebalancing
+* Increased power also means higher CPU consumption
+
+Recommended practice:
+
+* Keep the power limit less than or equal to the number of CPU cores
+* ASM disk operations are performed online and do not require database downtime.
+
+***
