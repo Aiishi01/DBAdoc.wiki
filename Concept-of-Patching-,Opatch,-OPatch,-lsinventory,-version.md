@@ -67,6 +67,27 @@ $ORACLE_HOME/OPatch
 
 ***
 
+## To Know Patch and OPatch Details
+
+`Move to Oracle Home`
+```
+cd $ORACLE_HOME
+```
+
+`List Files in Oracle Home`
+```
+ls -ltrh
+```
+
+`Verify OPatch Utility Exists`
+```
+ls -ltrh | grep OPatch
+```
+
+> This confirms that the OPatch utility is present in the Oracle Home.
+
+***
+
 ### Important OPatch Commands
 
 `Check OPatch Version`
@@ -164,5 +185,7 @@ DBA_REGISTRY_SQLPATCH
    * Prevents production failures
    * Helps meet compliance standards
 > In real environments, patches are first applied in UAT, tested properly, and then moved to Production.
+
+***
 
 ***
