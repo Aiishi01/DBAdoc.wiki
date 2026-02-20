@@ -116,7 +116,7 @@ WHERE grantee = 'C##xyz';
 
 REVOKE CREATE SESSION
 ```
-FROM C##xyz CONTAINER = ALL;
+REVOKE CREATE SESSION FROM C##xyz CONTAINER = ALL;
 ```
 > this removes the privilege from all containers.
 
