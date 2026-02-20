@@ -187,5 +187,3 @@ DBA_REGISTRY_SQLPATCH
 > In real environments, patches are first applied in UAT, tested properly, and then moved to Production.
 
 ***
-
-***
