@@ -2,12 +2,7 @@
 
 ## 1. Why Do We Upgrade a Database?
 
-Many people ask:
-
-“If the database is working fine, why upgrade?”
-
-The real answer is:
-👉 Oracle Support and Stability
+Oracle Support and Stability
 
 Just like a mobile phone, databases also age.
 
