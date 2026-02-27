@@ -1,5 +1,3 @@
-# Oracle Database Upgradation (12c → 19c)
-
 ## 1. What is DB Upgrade
 
 DB Upgrade means moving an existing Oracle database to a newer Oracle version without changing the database type or OS.
