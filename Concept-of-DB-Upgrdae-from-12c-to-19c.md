@@ -73,4 +73,13 @@ Example: 12c → 19c
 
 ### **Install Oracle Database 12cR2 software and create a database named ZOHO under /u02.**
 
+<img width="921" height="252" alt="image" src="https://github.com/user-attachments/assets/cb8083ae-5e82-4c34-8c2f-26fa23b7fe50" />
+
+***
+
 <img width="843" height="108" alt="image" src="https://github.com/user-attachments/assets/720366e2-7db4-45f6-bdf3-46c3495e959d" />
+
+***
+<img width="755" height="436" alt="image" src="https://github.com/user-attachments/assets/bbd671de-63bf-4441-9e9b-1b943b94d38d" />
+
+***
