@@ -71,7 +71,7 @@ Example: 12c → 19c
 
 # Precheck , DB Upgrade & Post upgrade Steps
 
-### **Install Oracle Database 12cR2 software and create a database named ZOHO under /u02.**
+### **Install Oracle Database 12cR2 software and created a database named ZOHO under /u02.**
 
 <img width="921" height="252" alt="image" src="https://github.com/user-attachments/assets/cb8083ae-5e82-4c34-8c2f-26fa23b7fe50" />
 
@@ -80,13 +80,9 @@ Example: 12c → 19c
 <img width="843" height="108" alt="image" src="https://github.com/user-attachments/assets/720366e2-7db4-45f6-bdf3-46c3495e959d" />
 
 ***
-<img width="755" height="436" alt="image" src="https://github.com/user-attachments/assets/bbd671de-63bf-4441-9e9b-1b943b94d38d" />
-
-***
+### Check current database version (12c)
 
 <img width="1320" height="112" alt="image" src="https://github.com/user-attachments/assets/595fab37-81e8-458e-9fa0-61aa56145970" />
-
-***
 
 <img width="742" height="183" alt="image" src="https://github.com/user-attachments/assets/9195a4e8-60e6-4232-b466-e86e15dddefe" />
 
