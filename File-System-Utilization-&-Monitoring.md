@@ -72,6 +72,10 @@ Before performing any cleanup, check the available disk space.
 ```
 df -h
 ```
+
+<img width="687" height="291" alt="image" src="https://github.com/user-attachments/assets/7b36dde4-d6f4-49d6-bf49-4de703e79752" />
+
+
 `Step 2: Locate the Installation ZIP Files`
 
 Search the system to find the location of installation ZIP files.
