@@ -72,42 +72,38 @@ Before performing any cleanup, check the available disk space.
 ```
 df -h
 ```
-
 <img width="687" height="291" alt="image" src="https://github.com/user-attachments/assets/7b36dde4-d6f4-49d6-bf49-4de703e79752" />
 
+***
 
 `Step 2: Locate the Installation ZIP Files`
 
 Search the system to find the location of installation ZIP files.
 ```
-find /u01 -name LINUX*
+cd /u01/software
+ls -lh
 ```
-This command searches within the /u01 directory for files beginning with the name LINUX.
+<img width="698" height="128" alt="image" src="https://github.com/user-attachments/assets/343c3a69-e16c-49f6-af4a-34b6d682780d" />
 
-`Step 3: Check File Sizes`
 
-Before deleting any file, verify how much disk space it occupies.
-```
-cd /u01/app/oracle/product/19.0.0/dbhome_1/
-du -sh LINUX*.zip
-```
-```
-cd /u01/app/grid/product/19.0.0/grid_home/
-du -sh LINUX*.zip
-```
-The du -sh command shows the total size of the ZIP files in human-readable format.
+***
 
-`Step 4: Delete the Unnecessary Files`
+`Step 3: Delete the Unnecessary Files`
 
 After confirming that the files are no longer required, remove them using the following command:
 ```
-rm -f LINUX*.zip
+rm -f LINUX.X64_193000_db_home.zip
 ```
 This command forcefully deletes the ZIP files.
 
-Step 5: Confirm Disk Space Recovery
+***
+
+Step 4: Confirm Disk Space Recovery
 
 Finally, check the disk usage again to verify that space has been reclaimed.
 ```
 df -h
 ```
+<img width="696" height="300" alt="image" src="https://github.com/user-attachments/assets/06373b05-cfb3-492e-ad1d-4c6b8aa0454c" />
+
+***
