@@ -115,3 +115,53 @@ Oracle will begin an interactive questionnaire.
 
 <img width="497" height="558" alt="image" src="https://github.com/user-attachments/assets/fa5945cc-ee56-4650-a013-40f738d8dc75" />
 
+`Step 4: Select Database ID (DBID)`
+
+Oracle displays the DBID automatically.
+```
+Enter value for begin_snap: 20
+Enter value for end_snap: 21
+```
+<img width="471" height="226" alt="image" src="https://github.com/user-attachments/assets/1024bf6e-2f1f-40a9-af54-ec9252e38751" />
+
+`Step 7: Provide Report Name`
+
+Oracle asks for the report file name.
+
+Example:
+```
+Enter value for report_name: addm_report_20_21.txt
+```
+
+<img width="663" height="198" alt="image" src="https://github.com/user-attachments/assets/fa53a650-a315-499e-97c3-c7ea425eabe7" />
+
+or simply press Enter to accept the default.
+
+`Step 8: View the Report`
+
+Display it using:
+```
+cat addm_report_13_17.txt
+```
+<img width="580" height="632" alt="image" src="https://github.com/user-attachments/assets/9843710b-a452-427a-833f-5d9ca24d92a5" />
+
+***
+
+## 3. ASH Report (Active Session History)
+
+Active Session History (ASH) captures information about active sessions in the database every second. It helps analyze short-term performance issues.
+
+Steps to Generate ASH Report
+
+Connect to the database:
+```
+sqlplus / as sysdba
+```
+Navigate to the script directory:
+```
+cd $ORACLE_HOME/rdbms/admin
+````
+Run the ASH report script:
+```
+@ashrpt.sql
+```
