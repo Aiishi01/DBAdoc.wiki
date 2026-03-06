@@ -79,3 +79,39 @@ firefox awrrpt_1_13_17.html
 
 
 ***
+
+## 2. ADDM Report (Automatic Database Diagnostic Monitor)
+
+The Oracle Database Automatic Database Diagnostic Monitor (ADDM) automatically analyzes AWR data and provides recommendations to improve database performance.
+
+**Steps to Generate an ADDM Report**
+
+`Step 1: Login to the Database as SYSDBA`
+
+Open the SQL*Plus session.
+```
+sqlplus / as sysdba
+```
+
+`Step 2: Go to the Oracle Admin Script Directory`
+
+Oracle keeps diagnostic scripts inside the rdbms/admin folder.
+```
+cd $ORACLE_HOME/rdbms/admin
+```
+Verify the script exists:
+```
+ls addmrpt.sql
+```
+`Step 3: Run the ADDM Script`
+
+Execute the ADDM report script.
+```
+@addmrpt.sql
+```
+Oracle will begin an interactive questionnaire.
+
+<img width="677" height="290" alt="image" src="https://github.com/user-attachments/assets/5abc58ae-f6db-4bd1-b78d-97599ae30c59" />
+
+<img width="497" height="558" alt="image" src="https://github.com/user-attachments/assets/fa5945cc-ee56-4650-a013-40f738d8dc75" />
+
