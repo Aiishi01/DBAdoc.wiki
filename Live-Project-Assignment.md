@@ -113,11 +113,53 @@ We query the V$PARAMETER view and filter the ISSYS_MODIFIABLE column for `FALSE`
 ---
 
 ## PROCESS & SESSION:
-* How to check total/active/inactive session?
-* How to identify and kill inactive session?
-* How to kill multiple inactive session via script?
-* Commands to check blocking session?
-* How to increase process parameters?
+
+### 1. How to check total/active/inactive session?
+
+We use the `V$SESSION` view to check database sessions.
+
+Check total sessions:
+```
+SELECT COUNT(*) AS total_sessions FROM v$session;
+```
+
+Check active sessions:
+```
+SELECT COUNT(*) AS active_sessions FROM v$session WHERE status = 'ACTIVE';
+```
+
+Check inactive sessions:
+```
+SELECT COUNT(*) AS inactive_sessions FROM v$session WHERE status = 'INACTIVE';
+```
+
+Check all session counts together:
+```
+SELECT status, COUNT(*) AS total_sessions FROM v$session GROUP BY status;
+```
+
+- ACTIVE = Session is currently active.
+- INACTIVE = Session is connected but not currently executing a SQL statement.
+- Total = All sessions, including background and user sessions.
+
+---
+
+### 2. How to identify and kill inactive session?
+
+Step 1: Identify inactive sessions
+```
+SELECT sid, serial#, username, status, FROM v$session WHERE status = 'INACTIVE' ORDER BY last_call_et DESC;
+```
+
+Step 2: Kill a specific inactive session
+```
+ALTER SYSTEM KILL SESSION 'SID,SERIAL#' IMMEDIATE;
+```
+---
+
+### 3. How to kill multiple inactive session via script?
+### 4. Commands to check blocking session?
+### 5. How to increase process parameters?
 
 ARCHIVELOG:
 * How to set recovery file destination to '/u01/app/oracle/FRA'
