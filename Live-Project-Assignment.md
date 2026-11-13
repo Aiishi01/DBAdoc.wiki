@@ -1,8 +1,6 @@
 ## PARAMETER & PASSWORDFILE:
 
-1. Create pfile from spfile to location '/home/oracle/init<sid.ora>'
-
-> Create PFILE from SPFILE
+### 1. Create pfile from spfile to location '/home/oracle/init<sid.ora>'
 
 Location: `/home/prod/initprod.ora`
 
@@ -15,24 +13,104 @@ SQL> create pfile='/home/prod/initprod.ora' from spfile;
 
 ---
 
-2. Create password file with sys password as oracle1
+### 2. Create password file with sys password as oracle1
 
-3. Create parameterfile in different location /u01 & start the DB to up and running condition.
+---
 
-Step - 1
+### 3. Create parameterfile in different location /u01 & start the DB to up and running condition.
+
 ```
-CREATE PFILE='/u01/initprod.ora' FROM SPFILE;
+SQL> startup;
 ```
-<img width="461" height="76" alt="image" src="https://github.com/user-attachments/assets/adeeeaa9-9f4a-4f93-b6a1-16997c479474" />
+<img width="619" height="290" alt="image" src="https://github.com/user-attachments/assets/f62d3f96-f846-4129-9765-9a18e24c4319" />
 
-step - 2
+```
+SQL> create pfile='/u01/initprod.ora' from spfile;
+SQL> shut immediate;
+```
+<img width="412" height="151" alt="image" src="https://github.com/user-attachments/assets/924ecfe1-f388-49e7-ac59-c9adfbfe6238" />
+
+```
+SQL> startup pfile='/u01/initprod.ora';
+```
+<img width="473" height="293" alt="image" src="https://github.com/user-attachments/assets/ec39b705-5d29-4a20-b7e6-30dc9accfd39" />
 
 
-* How to check all parameters associated with database?
-* How to change specific parameters with Scope=both/spfile/memory?
-* How to check which parameter files required DB bounce for the changes to get reflected?
-* How to check which parameter files which can be change dynamically ?
-* How to check which parameter files cannot be changed?
+---
+
+
+### 4. How to check all parameters associated with database?
+
+```
+SQL> desc v$parameter;
+SQL> select NAME, VALUE, ISSYS_MODIFIABLE from v$parameter order by name;
+
+SQL> col name for a40
+SQL> col value for a60
+SQL> col issys_modifiable for a20
+
+SQL> set line 200 
+SQL> set pagesize 100
+```
+<img width="664" height="466" alt="image" src="https://github.com/user-attachments/assets/93a47a84-c6cb-4468-a851-f2d1d0612e06" />
+
+---
+
+### 5. How to change specific parameters with Scope=both/spfile/memory?
+
+In Oracle, we use the `ALTER SYSTEM SET` command to change database initialization parameters.
+
+```
+ALTER SYSTEM SET parameter_name = new_value SCOPE = MEMORY/SPFILE/BOTH;
+```
+
+1. SCOPE=MEMORY
+- Changes the parameter value in the running instance.
+- Takes effect immediately for dynamic parameters.
+- Changes are not saved in the SPFILE.
+- The change is lost after database restart.
+
+2. SCOPE=SPFILE
+- Changes the parameter value in the SPFILE.
+- Does not change the currently running instance.
+- The new value takes effect after database restart.
+
+3. SCOPE=BOTH
+- Changes the parameter value in the running instance.
+- Also saves the change in the SPFILE.
+- Takes effect immediately for dynamic parameters.
+- The change remains after database restart.
+
+---
+
+### 6. How to check which parameter files required DB bounce for the changes to get reflected?
+
+In Oracle, some initialization parameters require a database restart (DB Bounce) for the changes to take effect.
+
+We can check this using the `ISSYS_MODIFIABLE `column from the `V$PARAMETER` view.
+```
+SELECT name, value, issys_modifiable FROM v$parameter ORDER BY name;
+```
+
+* IMMEDIATE = Takes effect immediately.
+* DEFERRED = Applies to new sessions.
+* FALSE = Requires database restart (bounce).
+
+<img width="664" height="328" alt="image" src="https://github.com/user-attachments/assets/32048291-d71f-474d-8e34-eba7701ea8f9" />
+
+---
+
+### 7. How to check which parameter files can be change dynamically ?
+
+We can identify dynamically modifiable parameters by querying the V$PARAMETER view and checking the ISSYS_MODIFIABLE column. Parameters with values `IMMEDIATE` or `DEFERRED` can be changed dynamically without a database restart.
+
+---
+
+### 8. How to check which parameter files cannot be changed?
+
+We query the V$PARAMETER view and filter the ISSYS_MODIFIABLE column for `FALSE`. These parameters cannot be changed dynamically. We modify them in the SPFILE and restart the database to apply the changes.
+
+---
 
 ## PROCESS & SESSION:
 * How to check total/active/inactive session?
